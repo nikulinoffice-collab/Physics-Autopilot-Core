@@ -46,8 +46,11 @@ jobs:
           timeout --kill-after=10s 600s docker run --rm --network none --read-only --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges:true --cpus 2 --memory 3g --pids-limit 128 --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m --tmpfs /work:rw,nosuid,nodev,noexec,size=128m --mount "type=bind,source=$RUNNER_TEMP/kokoro-output,target=/input,readonly" pa-whisper:probe 'python /app/qualification/p3/asr_reference.py' > "$RUNNER_TEMP/asr-report.json"
           mv "$RUNNER_TEMP/asr-report.json" "$RUNNER_TEMP/kokoro-output/asr-report.json"
       - name: Native seeded audio defect and targeted repair cycle
-        run: PYTHONPATH=. python3 qualification/p3/native_audio_cycle.py "$RUNNER_TEMP/kokoro-output" "$RUNNER_TEMP/audio-cycle"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        run: |
+          PYTHONPATH=. python3 qualification/p3/native_audio_cycle.py "$RUNNER_TEMP/kokoro-output" "$RUNNER_TEMP/audio-cycle" --checkpoint-only
+          PYTHONPATH=. python3 qualification/p3/native_audio_cycle.py "$RUNNER_TEMP/kokoro-output" "$RUNNER_TEMP/audio-cycle"
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: kokoro-reference-${{ matrix.runner }}
           path: |

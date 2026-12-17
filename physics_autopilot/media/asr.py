@@ -13,7 +13,7 @@ def tokens(value):
     # operators or negation. No conversion between different physical units.
     s=re.sub(r"\b("+"|".join(TENS)+r")[- ]("+"|".join(SMALL[1:10])+r")\b",
              lambda m:str(int(NUMBERS[m[1]])+int(NUMBERS[m[2]])),s)
-    s=re.sub(r"\b("+"|".join(SMALL[1:10])+r") hundred(?: and)?(?: ("+"|".join(SMALL[1:]+TENS)+r"|\d{1,2}))?\b",
+    s=re.sub(r"\b("+"|".join(SMALL[1:10])+r") hundred(?:(?: and)? ("+"|".join(SMALL[1:]+TENS)+r"|\d{1,2}))?\b",
              lambda m:str(100*int(NUMBERS[m[1]])+int(NUMBERS.get(m[2],m[2] or "0"))),s)
     s=re.sub(r"\b(?:"+"|".join(NUMBERS)+r")\b",lambda m:NUMBERS[m[0]],s)
     s=re.sub(r"(?<![\d.])(\d+) point ((?:[0-9](?: [0-9])*)(?![\d.]))",

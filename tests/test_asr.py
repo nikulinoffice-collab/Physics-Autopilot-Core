@@ -20,5 +20,5 @@ class ASRTests(unittest.TestCase):
         for a,b in (("nine point eight one","9.18"),("one over two","2/1"),
                     ("seconds squared","seconds"),("minus twenty","20"),
                     ("1,000","1 000"),("ten meters","ten seconds"),
-                    ("one hundred","one zero zero")):
+                    ("one hundred","one zero zero"),("one hundred and","100")):
             with self.subTest(a=a,b=b):self.assertNotEqual(compare(a,b)["comparison"],"MATCH")
