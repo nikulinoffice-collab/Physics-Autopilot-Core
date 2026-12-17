@@ -1,0 +1,32 @@
+name: Architecture guard
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  architecture-baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Compare protected files to adopted architecture
+        run: |
+          git diff --exit-code 5ded1cda3d18d5332dd1f970c1a9604d566f908c HEAD -- AGENTS.md docs/ARCHITECTURE_GOVERNANCE.md docs/baseline scripts/verify_architecture.py
+      - name: Verify pinned baseline SHA-256
+        run: python3 scripts/verify_architecture.py
+      - name: Reject ordinary pull requests that alter this guard
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git diff --exit-code "$BASE_SHA" "$HEAD_SHA" -- .github/workflows/architecture-guard.yml
