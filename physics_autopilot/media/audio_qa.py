@@ -19,6 +19,10 @@ def assess(expected,report,media_digest,windows):
                 "wrong transcript evidence")
         start,end=window
         a,b=row.get("speech_start_s"),row.get("speech_end_s")
+        if row.get("activity")=="SILENT":
+            require(a is None and b is None,"contradictory silence evidence")
+            defects.append(i)
+            continue
         require(all(type(x) in (int,float) and math.isfinite(x) for x in (start,end,a,b)),
                 "missing timing evidence")
         require(0<=start<end and 0<=a<b,"invalid timing")

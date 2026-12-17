@@ -1,0 +1,7 @@
+# PA-CS-004 R6 native repair candidate
+
+R36–R39, R41–R42, R43; IM-03/12/20/21; T03/T04/T07. R4 run 50060407438 completed successfully on AMD64 and ARM64, including actual Kokoro render and separate Whisper inference. This establishes execution, not transcript correctness. R5 run 50060731172 and guard 50060741096 succeeded.
+
+R6 extends bounded English numeric grammar, extracts actual Whisper segment offsets and independent RMS activity, and exercises an intentionally wrong gravity value plus silence in an actual MP4. A separate Kokoro container replaces only selected PCM windows; copies H.264 and subtitles and compares stream hashes, verifies untouched PCM before AAC encoding, fully decodes output. A separate Whisper container rechecks all scenes on every attempt. Maximum two repairs, mismatch remains quarantine, all outputs NO-GO. Native job asserts both seeded defects detected. CI is qualification only. No raw upstream code copied; reviewed EduMotion audio_aligner at d1feaca80e3bbae3d36c4f3ef3db4038104f99b4 (bounded segment assembly; reject silent overrun) and whisper.cpp JSON offset implementation at pinned commit.
+
+Limitations: grammar is not general scientific semantics; RMS/ASR timing not calibrated visual landmark sync; AAC reencoding may affect unchanged audio after encode; no full native corpus, durable recovery, authenticated evidence or production voice rights. Host CI attempt directories are not production state. Native R6 results pending. Architecture unchanged.

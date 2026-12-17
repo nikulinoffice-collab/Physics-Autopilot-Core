@@ -5,6 +5,9 @@ on:
     paths:
       - 'physics_autopilot/media/kokoro.py'
       - 'physics_autopilot/media/asr.py'
+      - 'physics_autopilot/media/audio_qa.py'
+      - 'tests/test_asr.py'
+      - 'tests/test_audio_qa.py'
       - 'qualification/p3/**'
       - 'deploy/p3/**'
       - '.github/workflows/kokoro-qualification.yml'
@@ -18,7 +21,7 @@ jobs:
       matrix:
         runner: [ubuntu-24.04, ubuntu-24.04-arm]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -42,9 +45,13 @@ jobs:
           chmod 644 "$RUNNER_TEMP/kokoro-output/"*
           timeout --kill-after=10s 600s docker run --rm --network none --read-only --user 10001:10001 --cap-drop ALL --security-opt no-new-privileges:true --cpus 2 --memory 3g --pids-limit 128 --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m --tmpfs /work:rw,nosuid,nodev,noexec,size=128m --mount "type=bind,source=$RUNNER_TEMP/kokoro-output,target=/input,readonly" pa-whisper:probe 'python /app/qualification/p3/asr_reference.py' > "$RUNNER_TEMP/asr-report.json"
           mv "$RUNNER_TEMP/asr-report.json" "$RUNNER_TEMP/kokoro-output/asr-report.json"
+      - name: Native seeded audio defect and targeted repair cycle
+        run: PYTHONPATH=. python3 qualification/p3/native_audio_cycle.py "$RUNNER_TEMP/kokoro-output" "$RUNNER_TEMP/audio-cycle"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: kokoro-reference-${{ matrix.runner }}
-          path: ${{ runner.temp }}/kokoro-output/
+          path: |
+            ${{ runner.temp }}/kokoro-output/
+            ${{ runner.temp }}/audio-cycle/
           retention-days: 7
           if-no-files-found: error
