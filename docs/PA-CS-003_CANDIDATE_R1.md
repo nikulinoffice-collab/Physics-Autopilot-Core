@@ -50,3 +50,16 @@ must be provisioned by owner in protected cloud storage, never chat/git.
 Cloud registration requires owner identity/payment verification; no account
 creation or provisioning interface is connected. See deploy/p1/README.md.
 No P2 gate acceptance or production release.
+
+
+## R2 symbolic candidate
+R1 run 50047128671: 49/49 offline tests on AMD64 and ARM64, jobs
+154283924964 and 154283925382. R2 adds R29 restricted symbolic and
+dimensional checks using actual SymPy 1.13.3 and Pint 0.24.4, not a bespoke
+CAS. Seven allowlisted mechanics equations; AST constructs trusted objects
+without evaluating strings or importing user code. Unknown syntax,
+unbounded powers, unsafe division, incorrect coefficients/signs and unit
+mismatch reject. Numeric model ranges and arbitrary scientific text are
+separate. Native math CI is required; passing it cannot qualify all physics
+or live semantic review. Full transitive lock, commercial use and CVE
+qualification remain held. R29 becomes a scoped candidate, not gate PASS.

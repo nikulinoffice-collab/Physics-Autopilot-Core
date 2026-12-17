@@ -20,3 +20,19 @@ jobs:
       - run: python3 scripts/verify_architecture.py
       - run: python3 -m compileall -q physics_autopilot
       - run: python3 -m unittest discover -s tests -v
+  symbolic:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/pa-math"
+          "$RUNNER_TEMP/pa-math/bin/pip" install 'sympy==1.13.3' 'pint==0.24.4'
+          "$RUNNER_TEMP/pa-math/bin/pip" check
+          PYTHONPATH=. "$RUNNER_TEMP/pa-math/bin/python" qualification/p2/test_formula.py -v

@@ -68,6 +68,8 @@ class SourceHygieneTests(unittest.TestCase):
                 if isinstance(node, ast.Import):
                     for alias in node.names:
                         extra = {"os", "stat", "secrets"} if path.name == "artifacts.py" and path.parent.name == "core" else set()
+                        if path == ROOT / "physics_autopilot/science/formula.py":
+                            extra |= {"sympy", "pint"}
                         self.assertIn(alias.name.split(".")[0], allowed | extra, str(path))
                 if isinstance(node, ast.ImportFrom) and node.level == 0:
                     self.assertIn((node.module or "").split(".")[0], allowed, str(path))
