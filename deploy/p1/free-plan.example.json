@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "provider": "oci",
+  "shape": "VM.Standard.A1.Flex",
+  "account_mode": "free_tenancy",
+  "owner_verified": false,
+  "always_free_confirmed": false,
+  "trial_credit_required": false,
+  "expected_monthly_cost_microdollars": 0,
+  "total_a1_ocpu": 2,
+  "total_a1_ram_gib": 12,
+  "total_block_storage_gb": 50,
+  "resource_evidence_sha256": null,
+  "issued_at": 0,
+  "expires_at": 0
+}
