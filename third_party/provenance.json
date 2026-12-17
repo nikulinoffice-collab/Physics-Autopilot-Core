@@ -19,7 +19,8 @@
       "license_file": "third_party/licenses/CB.txt",
       "license_blob": "d0f538918d06ed62d766bc3e341ac906efb8af05",
       "modification": "selected source ranges; attribution header and minimal imports/class scaffold where needed",
-      "status": "candidate_offline_only"
+      "status": "offline_ci_passed_source_candidate",
+      "destination_blob": "2120dafcb3adcdef56bc68d7b3df899860c16bda"
     },
     {
       "key": "CB",
@@ -38,7 +39,8 @@
       "license_file": "third_party/licenses/CB.txt",
       "license_blob": "d0f538918d06ed62d766bc3e341ac906efb8af05",
       "modification": "selected source ranges; attribution header and minimal imports/class scaffold where needed",
-      "status": "candidate_offline_only"
+      "status": "offline_ci_passed_source_candidate",
+      "destination_blob": "142792c2b651d8b0b89880167b25696ee9ecb54f"
     },
     {
       "key": "C2V",
@@ -57,7 +59,8 @@
       "license_file": "third_party/licenses/C2V.txt",
       "license_blob": "64b498ee5eb99dab5df2cedc35cdc2c48d4bab86",
       "modification": "selected source ranges; attribution header and minimal imports/class scaffold where needed",
-      "status": "candidate_offline_only"
+      "status": "offline_ci_passed_source_candidate",
+      "destination_blob": "5efae67fe1bc534e47a34769abd143c4f5224b99"
     },
     {
       "key": "M2M",
@@ -76,7 +79,8 @@
       "license_file": "third_party/licenses/M2M.txt",
       "license_blob": "8df3dbefb12afc04f6ddfc8f8fa88e7856800b55",
       "modification": "selected source ranges; attribution header and minimal imports/class scaffold where needed",
-      "status": "candidate_offline_only"
+      "status": "offline_ci_passed_source_candidate",
+      "destination_blob": "6f420da624ad79a8783662496fbb06ee8741b9d2"
     },
     {
       "key": "EM",
@@ -99,7 +103,8 @@
       "license_file": "third_party/licenses/EM.txt",
       "license_blob": "87e4d054a50acd1080470dff90bd680d0d8e3907",
       "modification": "selected source ranges; attribution header and minimal imports/class scaffold where needed",
-      "status": "candidate_offline_only"
+      "status": "offline_ci_passed_source_candidate",
+      "destination_blob": "56f4e0e968b9c612f6859e1d25b674fb50e21fa5"
     }
   ],
   "excluded": [
