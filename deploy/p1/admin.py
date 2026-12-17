@@ -10,6 +10,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import uuid
 import time
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -61,7 +62,7 @@ def check_source(commit):
     require(type(commit) is str and re.fullmatch(r"[0-9a-f]{40}",commit),
             "exact source commit required")
     require(run("git","rev-parse","HEAD")==commit and
-            not run("git","status","--porcelain","--untracked-files=no"),
+            not run("git","status","--porcelain","--untracked-files=normal"),
             "source mismatch or dirty tracked files")
     subprocess.run([sys.executable,"scripts/verify_architecture.py"],cwd=ROOT,check=True)
 
@@ -73,6 +74,29 @@ def check_candidate(item):
               '{{index .Config.Labels "org.opencontainers.image.revision"}}',item["image"])
     require(label==item["commit"],"image/source label mismatch")
 
+def check_plan(state,now):
+    plan=json.loads(private_file(state/"free-plan.json"))
+    validate_attestation(plan,now)
+    evidence=private_file(state/"resource-evidence")
+    require(sha256(evidence)==plan["resource_evidence_sha256"],
+            "local eligibility evidence digest mismatch")
+
+def check_health(item):
+    """Bounded real container start; cannot activate failed candidate."""
+    name="pa-health-"+uuid.uuid4().hex
+    try:
+        subprocess.run(["docker","run","--rm","--name",name,"--pull","never",
+            "--network","none","--read-only","--user","10001:10001",
+            "--cap-drop","ALL","--security-opt","no-new-privileges:true",
+            "--cpus","2","--memory","3g","--pids-limit","128",
+            "--tmpfs","/work:rw,nosuid,nodev,noexec,size=128m,uid=10001,gid=10001,mode=0700",
+            "--tmpfs","/tmp:rw,nosuid,nodev,noexec,size=128m,mode=1777",
+            item["image"],"python /app/qualification/p1/isolation.py && python -c 'import manim; print(manim.__version__)'"],
+            cwd=ROOT,check=True,timeout=60)
+    finally:
+        subprocess.run(["docker","rm","-f",name],cwd=ROOT,
+                       stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--state",required=True,type=Path)
@@ -83,7 +107,7 @@ def main():
     args=parser.parse_args()
     require(os.geteuid()!=0,"run as trusted non-root SSH owner, not root")
     state=args.state
-    require(state.is_absolute(),"absolute state path required")
+    require(state.is_absolute() and not state.resolve().is_relative_to(ROOT),"private state outside source required")
     state.mkdir(mode=0o700,parents=True,exist_ok=True)
     s=state.lstat()
     require(stat.S_ISDIR(s.st_mode) and s.st_uid==os.geteuid()
@@ -98,11 +122,11 @@ def main():
             print(json.dumps(current,indent=2)); return
         if args.action=="pause":
             current["paused"]=True; save(state,current); return
-        raw=private_file(state/"free-plan.json")
-        validate_attestation(json.loads(raw),int(time.time()))
+        check_plan(state,int(time.time()))
         if args.action=="activate":
             item={"commit":args.commit,"image":args.image}
             check_candidate(item)
+            check_health(item)
             # Activation is local selection only; no running production service.
             if current["active"]!=item:
                 current["previous"]=current["active"]
@@ -113,6 +137,7 @@ def main():
             require(current["previous"] is not None,"no previous candidate")
             # Owner first checks out the prior pinned commit. Never auto-change code.
             check_candidate(current["previous"])
+            check_health(current["previous"])
             current["active"],current["previous"]=current["previous"],current["active"]
             current["paused"]=True
             save(state,current)

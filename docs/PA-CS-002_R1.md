@@ -35,3 +35,5 @@ publication remains NO-GO. CI is bounded software testing, never production.
 
 Source-only package; verify real CI outcomes separately. No secrets, channel,
 external publishing or account actions. No real cloud billing verified.
+
+Verified run evidence and remaining holds: [PA-CS-002 checkpoint](checkpoints/PA_CS_002_R1_R2.md). R2/R3 extend the owner CLI without claiming real target acceptance.

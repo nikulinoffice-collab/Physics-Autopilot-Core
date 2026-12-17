@@ -23,3 +23,7 @@ Verify the preserved baseline with `python3 scripts/verify_architecture.py`. No 
 - Run offline tests with `python3 -m unittest discover -s tests -v`; no third-party packages or credentials needed for P0.
 
 **Next gate:** P1 actual mobile-operated cloud bootstrap and one non-public reference lesson, after residual native/rights/security qualification. No production cloud deployment or real publication accepted. Public publication is **NO-GO**.
+
+## P1 qualification checkpoint
+
+[PA-CS-002](docs/PA-CS-002_R1.md) adds real PostgreSQL, job artifacts, isolated Manim/eSpeak reference render and phone-only qualification controls. [CI evidence and outstanding holds](docs/checkpoints/PA_CS_002_R1_R2.md). Actual OCI instance and owner SSH/billing acceptance remain pending; public release NO-GO.

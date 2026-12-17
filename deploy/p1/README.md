@@ -50,21 +50,21 @@ Use a private state directory, e.g. $HOME/.pa-p1 (mode 0700). The example
 free-plan.example.json intentionally fails validation. Copy to free-plan.json
 in that private directory (mode 0600); populate only after reviewing actual
 OCI billing, allocation, Always Free eligibility and retained local evidence.
-Provide SHA-256 of that evidence, issue/expiry epoch seconds (max 24h).
+Save the actual local evidence as resource-evidence (mode 0600) in that directory. Provide its SHA-256, issue/expiry epoch seconds (max 24h).
 This is an owner attestation, NOT automatic provider verification.
 
 On the phone SSH terminal, from a clean checkout of the reviewed commit:
     docker pull ubuntu:24.04
     BASE=$(docker image inspect --format '{{index .RepoDigests 0}}' ubuntu:24.04)
     COMMIT=$(git rev-parse HEAD)
-    docker build --build-arg BASE_IMAGE="$BASE" --build-arg SOURCE_COMMIT="$COMMIT" -f deploy/p1/Dockerfile -t pa-p1:probe .
+    git archive --format=tar "$COMMIT" | docker build --build-arg BASE_IMAGE="$BASE" --build-arg SOURCE_COMMIT="$COMMIT" -f deploy/p1/Dockerfile -t pa-p1:probe -
     IMAGE=$(docker image inspect --format '{{.Id}}' pa-p1:probe)
     python3 deploy/p1/admin.py --state "$HOME/.pa-p1" activate "$COMMIT" "$IMAGE"
     python3 deploy/p1/admin.py --state "$HOME/.pa-p1" reference "$HOME/pa-reference-01"
     python3 deploy/p1/admin.py --state "$HOME/.pa-p1" status
 
 The local CLI rejects root, unverified/expired/paid plans, dirty source, and
-image/source mismatch. Pause prevents new wrapper invocations after an
+image/source mismatch, local evidence hash mismatch and failed container health check. Pause prevents new wrapper invocations after an
 in-flight invocation finishes. Rollback selects a previous verified local
 candidate only after the owner has checked out its commit and is paused;
 it never changes database or deletes artifacts. This is not a fully deployed
