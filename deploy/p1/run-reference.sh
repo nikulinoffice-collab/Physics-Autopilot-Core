@@ -1,9 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 umask 077
-test "$#" -eq 2
+test "$#" -eq 2 || test "$#" -eq 3
 IMAGE="$1"
 DEST="$2"
+MODE="${3:-espeak}"
+case "$MODE" in
+  espeak) SCRIPT=/app/qualification/p1/render_reference.py ;;
+  kokoro) SCRIPT=/app/qualification/p3/kokoro_reference.py ;;
+  *) exit 2 ;;
+esac
 [[ "$IMAGE" =~ ^sha256:[0-9a-f]{64}$ ]]
 docker image inspect "$IMAGE" >/dev/null
 test ! -e "$DEST"
@@ -18,10 +24,10 @@ trap cleanup EXIT
     --security-opt no-new-privileges:true --cpus 2 --memory 3g --pids-limit 128 \
     --tmpfs /work:rw,nosuid,nodev,noexec,size=1024m,uid=10001,gid=10001,mode=0700 \
     --tmpfs /tmp:rw,nosuid,nodev,noexec,size=128m,mode=1777 \
-    "$IMAGE" 'python /app/qualification/p1/isolation.py && /usr/bin/time -v python /app/qualification/p1/render_reference.py && tar -C /work/result -cf - reference.mp4 reference.srt manifest.json' \
+    "$IMAGE" "python /app/qualification/p1/isolation.py && /usr/bin/time -v python $SCRIPT && tar -C /work/result -cf - reference.mp4 reference.srt manifest.json" \
     > "$DEST/result.tar"
 )
-python3 - "$DEST" <<'PY'
+python3 - "$DEST" "$MODE" <<'PY'
 import hashlib,json,sys,tarfile
 from pathlib import Path
 p=Path(sys.argv[1])
@@ -40,6 +46,11 @@ for name in ("reference.mp4","reference.srt"):
     b=(p/name).read_bytes()
     assert manifest["files"][name]=={"sha256":hashlib.sha256(b).hexdigest(),"bytes":len(b)}
 assert manifest["public_release"]=="NO-GO"
+if sys.argv[2]=="kokoro":
+    assert manifest["tts"]["engine"]=="kokoro"
+    assert manifest["tts"]["device"]=="cpu"
+    assert len(manifest["audio_segments"])==6
+    assert all(x["pronunciation_verdict"]=="UNKNOWN" for x in manifest["audio_segments"])
 (p/"result.tar").unlink()
 print("REFERENCE_ARTIFACT_VERIFIED",manifest["duration_s"],manifest["files"])
 PY

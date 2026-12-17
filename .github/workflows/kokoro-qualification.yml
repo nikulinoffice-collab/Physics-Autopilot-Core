@@ -1,0 +1,42 @@
+name: PA-CS-004 Kokoro qualification
+on:
+  push:
+    branches: ['integration/pa-cs-003-r1']
+    paths:
+      - 'physics_autopilot/media/kokoro.py'
+      - 'qualification/p3/**'
+      - 'deploy/p3/**'
+      - '.github/workflows/kokoro-qualification.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: python3 scripts/verify_architecture.py
+      - run: python3 -m unittest discover -s tests -v
+      - name: Build native reference and neural voice image
+        run: |
+          docker pull ubuntu:24.04
+          BASE="$(docker image inspect --format '{{index .RepoDigests 0}}' ubuntu:24.04)"
+          docker build --build-arg BASE_IMAGE="$BASE" --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" -f deploy/p1/Dockerfile -t pa-p1:probe .
+          docker build --build-arg P1_IMAGE=pa-p1:probe -f deploy/p3/Dockerfile.kokoro -t pa-kokoro:probe .
+          docker image inspect --format '{{.Id}}' pa-kokoro:probe > "$RUNNER_TEMP/kokoro-image"
+          docker run --rm --network none --read-only pa-kokoro:probe 'cat /opt/kokoro-resolved.txt; cat /opt/kokoro-assets/config.sha256'
+      - name: Offline CPU Kokoro reference render
+        run: bash deploy/p1/run-reference.sh "$(cat "$RUNNER_TEMP/kokoro-image")" "$RUNNER_TEMP/kokoro-output" kokoro
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: kokoro-reference-${{ matrix.runner }}
+          path: ${{ runner.temp }}/kokoro-output/
+          retention-days: 7
+          if-no-files-found: error

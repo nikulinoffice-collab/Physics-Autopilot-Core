@@ -70,6 +70,8 @@ class SourceHygieneTests(unittest.TestCase):
                         extra = {"os", "stat", "secrets"} if path.name == "artifacts.py" and path.parent.name == "core" else set()
                         if path == ROOT / "physics_autopilot/science/formula.py":
                             extra |= {"sympy", "pint"}
+                        if path == ROOT / "physics_autopilot/media/kokoro.py":
+                            extra |= {"torch", "numpy", "kokoro"}
                         self.assertIn(alias.name.split(".")[0], allowed | extra, str(path))
                 if isinstance(node, ast.ImportFrom) and node.level == 0:
                     self.assertIn((node.module or "").split(".")[0], allowed, str(path))
