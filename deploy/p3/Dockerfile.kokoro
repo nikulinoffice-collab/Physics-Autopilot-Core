@@ -14,12 +14,12 @@ RUN /opt/pa/bin/pip install --no-cache-dir --index-url https://download.pytorch.
 RUN mkdir -m 755 /opt/kokoro-assets && cd /opt/kokoro-assets && \
     BASE=https://huggingface.co/hexgrad/Kokoro-82M/resolve/ed43a87ac78103dc9af46d33fc9f4414951c9493 && \
     curl --fail --location --retry 2 --max-time 300 --max-filesize 400000000 "$BASE/kokoro-v1_0.pth" -o kokoro-v1_0.pth && \
-    curl --fail --location --retry 2 --max-time 90 --max-filesize 2000000 "$BASE/voices/af_heart.pt" -o af_heart.pt && \
+    curl --fail --location --retry 2 --max-time 90 --max-filesize 2000000 "https://huggingface.co/hexgrad/Kokoro-82M/resolve/cddbcb284a842f5679b33f174250190463775a22/voices/am_michael.pt" -o am_michael.pt && \
     curl --fail --location --retry 2 --max-time 60 --max-filesize 100000 "$BASE/config.json" -o config.json && \
     echo '496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4  kokoro-v1_0.pth' | sha256sum -c - && \
-    echo '0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff  af_heart.pt' | sha256sum -c - && \
+    echo '9a443b79a4b22489a5b0ab7c651a0bcd1a30bef675c28333f06971abbd47bd37  am_michael.pt' | sha256sum -c - && \
     sha256sum config.json | cut -d ' ' -f1 > config.sha256 && \
-    chmod 444 kokoro-v1_0.pth af_heart.pt config.json config.sha256
+    chmod 444 kokoro-v1_0.pth am_michael.pt config.json config.sha256
 COPY qualification/p3 /app/qualification/p3
 ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TORCH_FORCE_WEIGHTS_ONLY_LOAD=1 \
     OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2

@@ -49,6 +49,8 @@ assert manifest["public_release"]=="NO-GO"
 if sys.argv[2]=="kokoro":
     assert manifest["tts"]["engine"]=="kokoro"
     assert manifest["tts"]["device"]=="cpu"
+    assert manifest["tts"]["voice"]=="am_michael"
+    assert manifest["tts"]["assets_sha256"]["am_michael.pt"]=="9a443b79a4b22489a5b0ab7c651a0bcd1a30bef675c28333f06971abbd47bd37"
     assert len(manifest["audio_segments"])==6
     assert all(x["pronunciation_verdict"]=="UNKNOWN" for x in manifest["audio_segments"])
 (p/"result.tar").unlink()

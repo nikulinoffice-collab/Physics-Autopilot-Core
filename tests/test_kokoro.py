@@ -7,6 +7,12 @@ from physics_autopilot.media.kokoro import validate_narration,wav_observation,ve
 from physics_autopilot.core.contracts import ContractError
 
 class KokoroContractTests(unittest.TestCase):
+    def test_owner_selected_voice(self):
+        from physics_autopilot.media.kokoro import VOICE,VOICE_SHA,VOICE_REVISION
+        self.assertEqual(VOICE,"am_michael")
+        self.assertEqual(VOICE_SHA,"9a443b79a4b22489a5b0ab7c651a0bcd1a30bef675c28333f06971abbd47bd37")
+        self.assertEqual(VOICE_REVISION,"cddbcb284a842f5679b33f174250190463775a22")
+
     def test_exact_english_text_and_no_raw_markup(self):
         value="The velocity is minus twenty meters per second."
         self.assertEqual(validate_narration(value),value)

@@ -10,15 +10,16 @@ from .reuse import check_wav_duration
 
 MODEL_REVISION="ed43a87ac78103dc9af46d33fc9f4414951c9493"
 MODEL_SHA="496dba118d1a58f5f3db2efc88dbdc216e0483fc89fe6e47ee1f2c53f18ad1e4"
-VOICE_SHA="0ab5709b8ffab19bfd849cd11d98f75b60af7733253ad0d67b12382a102cb4ff"
-VOICE="af_heart"
+VOICE_SHA="9a443b79a4b22489a5b0ab7c651a0bcd1a30bef675c28333f06971abbd47bd37"
+VOICE="am_michael"
+VOICE_REVISION="cddbcb284a842f5679b33f174250190463775a22"
 RATE=24000
 
 def verify_assets(root):
     require(isinstance(root,Path) and root.is_absolute(),"absolute trusted model root required")
     result={}
     for name,expected,limit in (("kokoro-v1_0.pth",MODEL_SHA,400_000_000),
-            ("af_heart.pt",VOICE_SHA,2_000_000),("config.json",None,100_000)):
+            ("am_michael.pt",VOICE_SHA,2_000_000),("config.json",None,100_000)):
         p=root/name
         require(not p.is_symlink() and p.is_file() and 0<p.stat().st_size<=limit,
                 "missing or invalid model asset")
@@ -76,11 +77,11 @@ class KokoroSynthesizer:
                             model=str(assets/"kokoro-v1_0.pth")).to("cpu").train(False)
         self._pipeline=kokoro.KPipeline(lang_code="a",repo_id="hexgrad/Kokoro-82M",
                                         model=model,device="cpu")
-        self._voice=torch.load(str(assets/"af_heart.pt"),map_location="cpu",weights_only=True)
+        self._voice=torch.load(str(assets/"am_michael.pt"),map_location="cpu",weights_only=True)
         require(isinstance(self._voice,torch.Tensor) and self._voice.device.type=="cpu"
                 and bool(torch.isfinite(self._voice).all()),"invalid voice tensor")
         self.metadata={"engine":"kokoro","package":"0.9.4","model":"Kokoro-82M-v1.0",
-            "model_revision":MODEL_REVISION,"assets_sha256":self.hashes,"voice":VOICE,
+            "model_revision":MODEL_REVISION,"assets_sha256":self.hashes,"voice":VOICE,"voice_revision":VOICE_REVISION,
             "language":"en-US","device":"cpu","speed":1.0,"model_card_license":"Apache-2.0",
             "production_rights":"HOLD","independent_asr":"NOT_RUN"}
 
