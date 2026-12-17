@@ -1,0 +1,3 @@
+# Independent ASR qualification candidate
+
+Whisper.cpp pinned v1.7.5 commit 51c6961c7b64b406833f4b6a4a20e67142f69225, tiny.en model pinned fb5ed9369c26eaf08392504d8446da431e0fffb9, published SHA256 verified at build and runtime. Separate offline CPU container consumes actual final MP4 audio, not Kokoro phonemes. No script prompt. Per-scene transcript and hash-bound observations. Conservative comparison, no automatic release PASS even on exact match. Numeric normalization limited to zero through twenty; no semantic equivalence, confidence calibration, timing qualification or full defect corpus yet. Native CI pending; R37/R43 partial. No paid inference or architecture changes.
