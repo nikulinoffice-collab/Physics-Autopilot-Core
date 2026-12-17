@@ -36,6 +36,7 @@ jobs:
           "$RUNNER_TEMP/pa-math/bin/pip" install 'sympy==1.13.3' 'pint==0.24.4'
           "$RUNNER_TEMP/pa-math/bin/pip" check
           PYTHONPATH=. "$RUNNER_TEMP/pa-math/bin/python" qualification/p2/test_formula.py -v
+          PYTHONPATH=. "$RUNNER_TEMP/pa-math/bin/python" qualification/p2/test_lesson_candidate.py -v
   durable-gateway:
     runs-on: ubuntu-24.04
     timeout-minutes: 8
