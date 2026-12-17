@@ -36,3 +36,28 @@ jobs:
           "$RUNNER_TEMP/pa-math/bin/pip" install 'sympy==1.13.3' 'pint==0.24.4'
           "$RUNNER_TEMP/pa-math/bin/pip" check
           PYTHONPATH=. "$RUNNER_TEMP/pa-math/bin/python" qualification/p2/test_formula.py -v
+  durable-gateway:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pa_test
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: pa_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pa_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PA_TEST_DSN: postgresql://pa_test:disposable-ci-only@127.0.0.1:5432/pa_test
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          python3 -m venv "$RUNNER_TEMP/pa-db"
+          "$RUNNER_TEMP/pa-db/bin/pip" install 'psycopg[binary]==3.2.9'
+          PYTHONPATH=. "$RUNNER_TEMP/pa-db/bin/python" qualification/p2/test_durable_gateway.py -v
