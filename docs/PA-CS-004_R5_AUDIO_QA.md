@@ -1,0 +1,3 @@
+# Audio QA bounded repair candidate
+
+R37/R38/R43 partial. R4 offline and architecture workflows passed; native Kokoro/Whisper run 50060407438 was still in progress at inspection. R5 adds a qualification-only controller with exact media/script/transcript binding, complete segment coverage, finite timing checks, 250 ms candidate tolerance, targeted repair callback and full reinspection, at most two repairs. Tests use synthetic media and timing; no claim of native repair, measured synchronization, authenticated ASR evidence or production acceptance. Actual replacement/remux adapter, independent timing extraction, richer numeric grammar and seeded native speech corpus remain open. No paid calls; frozen architecture unchanged.
