@@ -1,0 +1,59 @@
+name: STEP04 native compatibility probe
+on:
+  push:
+    branches: ['integration/step04-r1']
+    paths:
+      - 'qualification/native/**'
+      - '.github/workflows/step04-native.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Native package prerequisites
+        run: |
+          uname -m
+          python3 --version
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            python3-venv python3-dev build-essential pkg-config \
+            libcairo2-dev libpango1.0-dev ffmpeg \
+            libavcodec-dev libavdevice-dev libavfilter-dev libavformat-dev \
+            libavutil-dev libswresample-dev libswscale-dev \
+            texlive-latex-base texlive-latex-recommended texlive-latex-extra \
+            texlive-fonts-recommended dvisvgm
+          ffmpeg -version | head -n 1
+      - name: Candidate Python dependencies (not a deployable lock)
+        run: |
+          python3 -m venv "$RUNNER_TEMP/native-probe"
+          "$RUNNER_TEMP/native-probe/bin/python" -m pip install \
+            --report "$RUNNER_TEMP/resolve-report.json" -r qualification/native/requirements.in
+          "$RUNNER_TEMP/native-probe/bin/python" -m pip check
+          "$RUNNER_TEMP/native-probe/bin/python" -m pip freeze
+          sha256sum "$RUNNER_TEMP/resolve-report.json"
+          "$RUNNER_TEMP/native-probe/bin/python" qualification/native/checks.py
+      - name: Trusted native Manim, LaTeX and FFmpeg smoke
+        run: |
+          mkdir -p "$RUNNER_TEMP/manim-probe"
+          /usr/bin/time -v "$RUNNER_TEMP/native-probe/bin/python" -m manim \
+            -ql --media_dir "$RUNNER_TEMP/manim-probe" qualification/native/probe_scene.py ProbeScene
+          VIDEO="$(find "$RUNNER_TEMP/manim-probe" -type f -name ProbeScene.mp4 -print -quit)"
+          test -n "$VIDEO"
+          ffmpeg -v error -i "$VIDEO" -f null -
+          ffmpeg -y -v error -i "$VIDEO" -f lavfi -i 'sine=frequency=440:sample_rate=48000' \
+            -c:v libx264 -pix_fmt yuv420p -c:a aac -shortest "$RUNNER_TEMP/probe-assembled.mp4"
+          ffmpeg -v error -i "$RUNNER_TEMP/probe-assembled.mp4" -f null -
+          ffprobe -v error -show_streams -show_format -of json "$RUNNER_TEMP/probe-assembled.mp4" \
+            > "$RUNNER_TEMP/ffprobe.json"
+          "$RUNNER_TEMP/native-probe/bin/python" qualification/native/checks.py "$RUNNER_TEMP/ffprobe.json"
+          sha256sum "$RUNNER_TEMP/probe-assembled.mp4"
