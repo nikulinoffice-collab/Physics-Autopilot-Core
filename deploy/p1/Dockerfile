@@ -1,6 +1,8 @@
 # Qualification only, not a reproducible production lock.
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
+ARG SOURCE_COMMIT
+LABEL org.opencontainers.image.revision=${SOURCE_COMMIT}
 ENV DEBIAN_FRONTEND=noninteractive PYTHONDONTWRITEBYTECODE=1
 RUN apt-get update -qq && apt-get install -y --no-install-recommends \
     python3 python3-venv python3-dev build-essential pkg-config \

@@ -57,7 +57,7 @@ jobs:
           docker pull ubuntu:24.04
           BASE="$(docker image inspect --format '{{index .RepoDigests 0}}' ubuntu:24.04)"
           echo "BASE_IMAGE=$BASE"
-          docker build --build-arg BASE_IMAGE="$BASE" -f deploy/p1/Dockerfile -t pa-p1:probe .
+          docker build --build-arg BASE_IMAGE="$BASE" --build-arg SOURCE_COMMIT="$(git rev-parse HEAD)" -f deploy/p1/Dockerfile -t pa-p1:probe .
           docker image inspect --format '{{.Id}}' pa-p1:probe > "$RUNNER_TEMP/image-id"
           cat "$RUNNER_TEMP/image-id"
       - name: Render isolated non-production reference lesson
