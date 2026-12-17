@@ -1,6 +1,6 @@
 # STEP04 — selective upstream integration, R1
 
-Source main: 1963c0cf534656dcee342a6c547bec2b6f499c01; architecture V3.0 unchanged. This branch is a candidate, not an accepted production core. Scope R12 and preparatory evidence for R08/R10/R11/R19/R35–R40 (see actual roadmap); no requirement acceptance solely from these helpers. T02/T03/T05/T07/T10 remain native/qualification holds. No paid operation or YouTube authorization.
+Source main: 1963c0cf534656dcee342a6c547bec2b6f499c01; architecture V3.0 unchanged. This branch is a candidate, not an accepted production core. Scope R12 and preparatory evidence for R08/R10/R11/R19/R34/R36/R38/R40/R42 (see actual roadmap); no requirement acceptance solely from these helpers. T02/T03/T05/T07/T10 remain native/qualification holds. No paid operation or YouTube authorization.
 
 ## Decision: no whole-repository fork
 

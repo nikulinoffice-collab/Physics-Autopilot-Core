@@ -6,7 +6,18 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 from threading import RLock
+import re
 from physics_autopilot.core.contracts import require, ident, integer, boolean
+
+def _route_key(key):
+    require(type(key) is tuple and len(key) == 4, "exact route tuple required")
+    provider, account, model, capability = key
+    for v in (provider, account, capability):
+        ident(v)
+    # Model IDs are not file paths or URLs. A provider/model alias may contain "/".
+    require(type(model) is str and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:/-]{0,255}", model)
+            is not None and "://" not in model and ".." not in model.split("/"),
+            "invalid model identifier")
 
 @dataclass(frozen=True, slots=True)
 class Route:
@@ -22,8 +33,7 @@ class Route:
     account_quota: int
 
     def __post_init__(self):
-        for v in self.key:
-            ident(v)
+        _route_key(self.key)
         integer(1)(self.valid_until)
         if self.price_microdollars is not None:
             integer()(self.price_microdollars)
@@ -71,9 +81,7 @@ class FixtureQuotaLedger:
         ident(request_id)
         integer()(now)
         integer(1, 1_000_000)(units)
-        require(type(key) is tuple and len(key) == 4, "exact route tuple required")
-        for value in key:
-            ident(value)
+        _route_key(key)
         with self._lock:
             route = self._routes.get(key)
             require(route is not None and route.eligible(now), "route not verified zero-cost")

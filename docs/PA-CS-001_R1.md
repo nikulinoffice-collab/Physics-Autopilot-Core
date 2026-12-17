@@ -11,11 +11,11 @@ Architecture V3.0 / Roadmap V1.0 / Master Plan V1.0 remain unchanged. Source che
 | R05 | fixture-only gate, no external publisher | Public/private scope denied; public flag false by default |
 | R06 | ai/gateway.py | Exact eligible route required, blocked routes never dispatch test transport |
 | R07 | FixtureQuotaLedger | Atomic shared-account/global mock quota, unknown not refunded or replayed |
-| R08 | Job | Three attempts including initial, quota wait, pause, deadline, cancellation and quarantine |
+| R08 | Job and FixtureDispatchGuard | Three attempts including initial, quota wait, pause, deadline, cancellation/quarantine, no new fixture side effect after cancellation |
 | R09 | core/store.py QueuePort + SQLite fixture | Persistence/reopen, competing claims, lease fencing, completion replay, cancellation |
 | R10 | media/compiler.py | Allowlisted SceneSpec; rejects raw code and unimplemented family |
 | R11 | core/fixtures.py, tests | Synthetic records and fake media explicitly marked; deterministic free-fall |
-| R12 | third_party/provenance.json and tests/test_provenance.py | MIT notices and source/destination identity; no upstream unlicensed code |
+| R12 | third_party/provenance.json and tests/test_provenance.py | MIT notices and source/destination identity; stdlib-only import/dynamic execution scan; no upstream unlicensed code |
 
 IM-01/03/04/05/06/08/11/14/18/19/22/23/25/26/29/32; T01/T04/T05/T06/T08/T09/T10 scoped to offline fixtures only. T01 real scientific acceptance, T05 real isolation, T06 live eligibility, T08 production recovery, T09 remote reconciliation and T10 full rights checks remain pending. No P1-P7 gate is accepted by synthetic tests.
 
