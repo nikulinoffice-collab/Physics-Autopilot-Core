@@ -1,4 +1,4 @@
-name: PA-CS-003 candidate offline
+name: PA-CS-003 qualification candidate
 on:
   push:
     branches: ['integration/pa-cs-003-r1']
@@ -60,5 +60,6 @@ jobs:
           persist-credentials: false
       - run: |
           python3 -m venv "$RUNNER_TEMP/pa-db"
-          "$RUNNER_TEMP/pa-db/bin/pip" install 'psycopg[binary]==3.2.9'
+          "$RUNNER_TEMP/pa-db/bin/pip" install 'psycopg[binary]==3.2.9' 'sympy==1.13.3' 'pint==0.24.4'
           PYTHONPATH=. "$RUNNER_TEMP/pa-db/bin/python" qualification/p2/test_durable_gateway.py -v
+          PYTHONPATH=. "$RUNNER_TEMP/pa-db/bin/python" qualification/p2/test_integrated_lesson.py -v

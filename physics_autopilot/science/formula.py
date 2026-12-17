@@ -64,6 +64,7 @@ def verify_formula(law_id,formula):
             left,lu=walk(node.left,depth+1)
             if isinstance(node.op,ast.Pow):
                 exp=node.right
+                require(isinstance(node.left,ast.Name),"power base must be an admitted symbol")
                 require(isinstance(exp,ast.Constant) and type(exp.value) is int
                         and 1<=exp.value<=3,"bounded integer power required")
                 return left**exp.value,lu**exp.value

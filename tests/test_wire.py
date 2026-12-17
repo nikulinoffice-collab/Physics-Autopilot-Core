@@ -35,6 +35,14 @@ class WireTests(unittest.TestCase):
         with self.assertRaises(ContractError): prepare(route(),"system","prompt",32)
         with self.assertRaises(ContractError): prepare(route(),"system","prompt",2049,upstream="a")
 
+    def test_invalid_unicode_is_rejected(self):
+        r=route()
+        with self.assertRaises(ValueError):
+            prepare(r,"system","\ud800",32,upstream="verified-upstream")
+        p=response(r);p["choices"][0]["message"]["content"]="\ud800"
+        self.assertEqual(interpret(r,200,canonical(p),expected_upstream="verified-upstream"),
+                         ("UNKNOWN",None))
+
     def test_response_identity_cost_and_completion(self):
         r=route(); p=response(r)
         self.assertEqual(interpret(r,200,canonical(p),expected_upstream="verified-upstream"),

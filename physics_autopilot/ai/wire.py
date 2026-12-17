@@ -21,6 +21,9 @@ def prepare(route,system,prompt,max_tokens,*,upstream=None):
     require(route.price_microdollars==0 and route.free_verified and
             route.billing_verified and route.commercial_use,"unverified route")
     text(8192)(system); text(65536)(prompt); integer(1,2048)(max_tokens)
+    # Reject unpaired Unicode surrogates, which JSON escapes can otherwise hide.
+    system.encode("utf-8",errors="strict")
+    prompt.encode("utf-8",errors="strict")
     body={"model":route.model,"messages":[{"role":"system","content":system},
             {"role":"user","content":prompt}],"max_tokens":max_tokens,"stream":False,
             "temperature":0.2}
@@ -61,6 +64,7 @@ def interpret(route,http_status,body,*,expected_upstream=None):
                 not m.get("tool_calls") and not m.get("function_call") and not m.get("refusal"),
                 "incomplete or non-text completion")
         text(65536)(m["content"])
+        m["content"].encode("utf-8",errors="strict")
         usage=p["usage"]
         for k in ("prompt_tokens","completion_tokens","total_tokens"):
             integer(0,1_000_000)(usage[k])

@@ -86,6 +86,13 @@ class PostgresQuotaLedger:
                 # A rate-limited account is not retried via a different model
                 # within this operation. No account sharding or quota evasion.
                 if any(h[2:4]==route.group for h in history): continue
+                # A verified 429 blocks that provider/account for the rest
+                # of this fixed qualification budget. Never cycle models/accounts
+                # to evade a provider limit. A future live policy may introduce
+                # verified Retry-After windows and explicit renewal.
+                rate_limited=db.execute("""SELECT 1 FROM pa_ai_attempt
+                    WHERE provider=%s AND state='RATE_LIMIT' LIMIT 1""",(route.provider,)).fetchone()
+                if rate_limited is not None: continue
                 used=db.execute("""SELECT COALESCE(sum(units),0) FROM pa_ai_attempt
                      WHERE provider=%s AND account=%s""",route.group).fetchone()[0]
                 if used+units>self._groups[route.group]: continue

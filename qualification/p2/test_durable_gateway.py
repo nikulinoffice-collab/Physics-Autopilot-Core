@@ -55,6 +55,13 @@ class DurableTests(unittest.TestCase):
         with self.assertRaises(ContractError): g.call("op",(A.key,C.key,B.key),"system","prompt")
         self.assertEqual(len(calls),2)
 
+    def test_rate_limit_blocks_provider_for_subsequent_operations(self):
+        a=self.ledger.reserve_next("first",D,(A.key,))
+        self.ledger.settle(a,"RATE_LIMIT")
+        self.assertIsNone(self.ledger.reserve_next("second",D,(A.key,C.key)))
+        b=self.ledger.reserve_next("second",D,(A.key,B.key))
+        self.assertEqual(b.route.key,B.key)
+
     def test_timeout_unknown_never_falls_back_or_replays(self):
         calls=[]
         def transport(req):

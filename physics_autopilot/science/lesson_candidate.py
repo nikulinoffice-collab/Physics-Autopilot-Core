@@ -127,7 +127,7 @@ def run_candidate(*,run_id,topic,evidence,source_bytes,required_laws,
         except (ValueError,TypeError,KeyError,AttributeError,RecursionError):
             feedback=["Candidate failed required schema, claim coverage or admitted mathematical law checks."]
             history.append({"attempt":n,"stage":"deterministic","status":"FAIL",
-                            "response_digest":sha256(raw.encode("utf-8")) if type(raw) is str else None})
+                            "response_digest":sha256(canonical(raw)) if type(raw) is str else None})
             continue
         except Exception:
             # Missing native CAS, failure of dependencies, etc. is not a content error.

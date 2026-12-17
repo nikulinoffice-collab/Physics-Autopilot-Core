@@ -28,7 +28,7 @@ class FormulaTests(unittest.TestCase):
         law="newton2.acceleration"
         for expr in ("a=F/m+__import__('os').system('x')","a=F/m+F.attr",
                      "a=F/(m-m)","a=F/m+1/0","a=F/m+1e999",
-                     "a=F/m+F**999","a=F/m+True","a=F/m+F/F",
+                     "a=F/m+F**999","a=F/m+(F**3)**3","a=F/m+True","a=F/m+F/F",
                      "a=F/m+F[0]","a=F/m+sum([1])","a=F/m+F%2"):
             with self.subTest(expr=expr),self.assertRaises(ValueError):
                 verify_formula(law,formula(law,expr))
