@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "scope": "STEP04 candidate only",
+  "sources": [
+    {
+      "key": "CB",
+      "repository": "nicglazkov/Chalkboard",
+      "commit": "85fd690f52a6c9f605ba8e55087813864cb29cfc",
+      "source": "pipeline/cues.py",
+      "source_blob": "145b5cd97681b755a2c4983c50bb7c8ca987aae5",
+      "lines": [
+        [
+          16,
+          128
+        ]
+      ],
+      "destination": "physics_autopilot/_vendor/cues.py",
+      "license": "MIT",
+      "license_file": "third_party/licenses/CB.txt",
+      "license_blob": "d0f538918d06ed62d766bc3e341ac906efb8af05",
+      "modification": "selected source ranges; attribution header and minimal imports/class scaffold where needed",
+      "status": "offline_ci_passed_source_candidate",
+      "destination_blob": "2120dafcb3adcdef56bc68d7b3df899860c16bda"
+    },
+    {
+      "key": "CB",
+      "repository": "nicglazkov/Chalkboard",
+      "commit": "85fd690f52a6c9f605ba8e55087813864cb29cfc",
+      "source": "pipeline/visual_qa.py",
+      "source_blob": "71e935fa44b39c4c400cf0d6ff4766c06be07437",
+      "lines": [
+        [
+          96,
+          145
+        ]
+      ],
+      "destination": "physics_autopilot/_vendor/sampling.py",
+      "license": "MIT",
+      "license_file": "third_party/licenses/CB.txt",
+      "license_blob": "d0f538918d06ed62d766bc3e341ac906efb8af05",
+      "modification": "selected source ranges; attribution header and minimal imports/class scaffold where needed",
+      "status": "offline_ci_passed_source_candidate",
+      "destination_blob": "142792c2b651d8b0b89880167b25696ee9ecb54f"
+    },
+    {
+      "key": "C2V",
+      "repository": "showlab/Code2Video",
+      "commit": "637509294e936b231d220bb555cf74eeedcb9dfd",
+      "source": "src/scope_refine.py",
+      "source_blob": "81c5df6c5735808e73a3303d0bd6d4413ef2eed8",
+      "lines": [
+        [
+          260,
+          312
+        ]
+      ],
+      "destination": "physics_autopilot/_vendor/diagnostics.py",
+      "license": "MIT",
+      "license_file": "third_party/licenses/C2V.txt",
+      "license_blob": "64b498ee5eb99dab5df2cedc35cdc2c48d4bab86",
+      "modification": "selected source ranges; attribution header and minimal imports/class scaffold where needed",
+      "status": "offline_ci_passed_source_candidate",
+      "destination_blob": "5efae67fe1bc534e47a34769abd143c4f5224b99"
+    },
+    {
+      "key": "M2M",
+      "repository": "HarleyCoops/Math-To-Manim",
+      "commit": "45fedd8542cac21e04b5f17d3e7b4ea885432737",
+      "source": "src/astra/film/scene_checks.py",
+      "source_blob": "c16cb137b192bfc1dac96c91a453885db104472f",
+      "lines": [
+        [
+          122,
+          215
+        ]
+      ],
+      "destination": "physics_autopilot/_vendor/scene_lint.py",
+      "license": "MIT",
+      "license_file": "third_party/licenses/M2M.txt",
+      "license_blob": "8df3dbefb12afc04f6ddfc8f8fa88e7856800b55",
+      "modification": "selected source ranges; attribution header and minimal imports/class scaffold where needed",
+      "status": "offline_ci_passed_source_candidate",
+      "destination_blob": "6f420da624ad79a8783662496fbb06ee8741b9d2"
+    },
+    {
+      "key": "EM",
+      "repository": "Ankitchopradk/Automated_educational_video_generator",
+      "commit": "d1feaca80e3bbae3d36c4f3ef3db4038104f99b4",
+      "source": "src/video_agent/audio_aligner.py",
+      "source_blob": "8978446c16663914a781d8fec4b8c918c3fa8909",
+      "lines": [
+        [
+          111,
+          123
+        ],
+        [
+          280,
+          301
+        ]
+      ],
+      "destination": "physics_autopilot/_vendor/audio.py",
+      "license": "MIT",
+      "license_file": "third_party/licenses/EM.txt",
+      "license_blob": "87e4d054a50acd1080470dff90bd680d0d8e3907",
+      "modification": "selected source ranges; attribution header and minimal imports/class scaffold where needed",
+      "status": "offline_ci_passed_source_candidate",
+      "destination_blob": "56f4e0e968b9c612f6859e1d25b674fb50e21fa5"
+    }
+  ],
+  "excluded": [
+    {
+      "repository": "datqg0/Auto-Creat-Video-Ai-WorkFlow",
+      "commit": "5639f459a8c95e7673098be3b50c751e8f16e131",
+      "reason": "No qualifying license identified; reference only"
+    }
+  ]
+}
