@@ -4,7 +4,7 @@ Every attempted dispatch (including UNKNOWN and 429) consumes capacity.
 """
 from dataclasses import asdict, dataclass
 from physics_autopilot.core.contracts import (
-    canonical, digest_json, require, ident, integer, digest,
+    canonical, digest_json, require, ident, integer, digest, sha256, text,
 )
 from .gateway import Route, _route_key
 
@@ -17,6 +17,10 @@ DDL=(
       model text NOT NULL, capability text NOT NULL, units integer NOT NULL CHECK(units>0),
       state text NOT NULL CHECK(state IN ('RESERVED','SUCCESS','RATE_LIMIT','UNKNOWN','FAILURE')),
       PRIMARY KEY(operation_id,attempt), UNIQUE(operation_id,provider,account,model,capability))""",
+    "ALTER TABLE pa_ai_attempt ADD COLUMN IF NOT EXISTS response_text text",
+    "ALTER TABLE pa_ai_attempt ADD COLUMN IF NOT EXISTS response_digest text",
+    """CREATE TABLE IF NOT EXISTS pa_lesson_run (
+        run_id text PRIMARY KEY, input_digest text NOT NULL)""",
 )
 
 @dataclass(frozen=True,slots=True)
@@ -104,18 +108,62 @@ class PostgresQuotaLedger:
                 return Attempt(operation_id,n,route,payload_digest,units)
             return None
 
-    def settle(self,attempt,outcome):
+    def settle(self,attempt,outcome,*,response=None):
         require(type(attempt) is Attempt and outcome in ("SUCCESS","RATE_LIMIT","UNKNOWN","FAILURE"),
                 "invalid attempt settlement")
+        response_digest=None
+        if response is not None:
+            require(outcome=="SUCCESS","only success can store response")
+            text(65536)(response)
+            response_digest=sha256(response.encode("utf-8",errors="strict"))
         with self._connect() as db:
             self._lock(db)
-            row=db.execute("""UPDATE pa_ai_attempt SET state=%s
+            row=db.execute("""UPDATE pa_ai_attempt SET state=%s,response_text=%s,response_digest=%s
                WHERE operation_id=%s AND attempt=%s AND payload_digest=%s AND provider=%s
                AND account=%s AND model=%s AND capability=%s AND units=%s
                AND state='RESERVED' RETURNING state""",
-               (outcome,attempt.operation_id,attempt.attempt,attempt.payload_digest,
+               (outcome,response,response_digest,attempt.operation_id,attempt.attempt,attempt.payload_digest,
                 *attempt.route.key,attempt.units)).fetchone()
             require(row==(outcome,),"stale or conflicting settlement")
+    def register_run(self,run_id,input_digest):
+        ident(run_id); digest(input_digest)
+        with self._connect() as db:
+            self._lock(db)
+            db.execute("INSERT INTO pa_lesson_run VALUES(%s,%s) ON CONFLICT DO NOTHING",
+                       (run_id,input_digest))
+            row=db.execute("SELECT input_digest FROM pa_lesson_run WHERE run_id=%s",
+                           (run_id,)).fetchone()
+            require(row==(input_digest,),"lesson run identity changed")
+
+    def recover_success(self,operation_id,payload_digest,ordered_keys,units=1):
+        """Read only: replay committed response, never redispatch unknown.
+        Legacy successes without response bytes are intentionally unrecoverable.
+        """
+        ident(operation_id); digest(payload_digest); integer(1,1_000_000)(units)
+        require(type(ordered_keys) is tuple and 1<=len(ordered_keys)<=64,
+                "ordered route tuple required")
+        for key in ordered_keys: _route_key(key)
+        with self._connect() as db:
+            self._lock(db)
+            rows=db.execute("""SELECT payload_digest,provider,account,model,capability,
+                units,state,response_text,response_digest FROM pa_ai_attempt
+                WHERE operation_id=%s ORDER BY attempt""",(operation_id,)).fetchall()
+            require(all(row[0]==payload_digest and row[5]==units for row in rows),
+                    "operation identity changed")
+            if not rows or all(row[6]=="RATE_LIMIT" for row in rows):
+                return None
+            row=rows[-1]
+            require(all(x[6]=="RATE_LIMIT" for x in rows[:-1]) and row[6]=="SUCCESS",
+                    "uncertain or incomplete call; no redispatch")
+            require(row[1:5] in ordered_keys and row[1:5] in self._routes,
+                    "recovered route not admitted")
+            require(self._routes[row[1:5]].eligible(self._now(db)),
+                    "recovered route eligibility expired")
+            text(65536)(row[7])
+            require(sha256(row[7].encode("utf-8",errors="strict"))==row[8],
+                    "recovered response digest mismatch")
+            return ("SUCCESS",row[7],row[1:5])
+
     def history(self,operation_id):
         ident(operation_id)
         with self._connect() as db:
