@@ -73,7 +73,7 @@ class KokoroSynthesizer:
         self._torch=torch
         self._np=np
         model=kokoro.KModel(repo_id="hexgrad/Kokoro-82M",config=str(assets/"config.json"),
-                            model=str(assets/"kokoro-v1_0.pth")).to("cpu").eval()
+                            model=str(assets/"kokoro-v1_0.pth")).to("cpu").train(False)
         self._pipeline=kokoro.KPipeline(lang_code="a",repo_id="hexgrad/Kokoro-82M",
                                         model=model,device="cpu")
         self._voice=torch.load(str(assets/"af_heart.pt"),map_location="cpu",weights_only=True)
