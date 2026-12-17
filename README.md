@@ -14,4 +14,12 @@ Public core of a proposed autonomous, cloud-native educational physics video pro
 
 Verify the preserved baseline with `python3 scripts/verify_architecture.py`. No silent architecture changes; use the documented ADR and owner approval process. This public repository contains generic core architecture, not private commercial strategy or runtime credentials.
 
-**Current checkpoint:** STEP03 baseline adopted; next STEP04 upstream qualification/integration, then PA-CS-001. No production software or cloud deployment qualified. Public publication is NO-GO.
+## Implementation checkpoint — STEP04 / PA-CS-001
+
+- [Selective upstream integration](docs/STEP04_INTEGRATION_R1.md): five attributed MIT source fragments from four repositories, integrated through bounded adapters; no whole-repository fork.
+- [PA-CS-001 offline core](docs/PA-CS-001_R1.md): R01–R12 implemented for synthetic/offline scope only.
+- [R2 evidence and handover](docs/checkpoints/STEP04_PA_CS_001_R2.md): 35 tests passed on each of AMD64 and ARM64, Python 3.12.3, source commit and CI evidence recorded.
+- [Native compatibility probe](qualification/native/README.md): separate CI-only candidate, not a production dependency lock; [run 50041225274](https://github.com/nikulinoffice-collab/Physics-Autopilot-Core/actions/runs/50041225274).
+- Run offline tests with `python3 -m unittest discover -s tests -v`; no third-party packages or credentials needed for P0.
+
+**Next gate:** P1 actual mobile-operated cloud bootstrap and one non-public reference lesson, after residual native/rights/security qualification. No production cloud deployment or real publication accepted. Public publication is **NO-GO**.
