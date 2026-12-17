@@ -1,0 +1,42 @@
+{
+  "baseline": "PA-STEP03-V1.0",
+  "status": "PROPOSED_NO_GO",
+  "requirements": 70,
+  "release_blocking_scoped": 62,
+  "scaling": 8,
+  "all_implementation_status": "NOT_STARTED",
+  "gates": {
+    "P0": 12,
+    "P1": 9,
+    "P2": 11,
+    "P3": 12,
+    "P4": 8,
+    "P5": 7,
+    "P6": 3,
+    "P7": 8
+  },
+  "checks": [
+    "unique sequential requirements R01-R70",
+    "all 32 IM IDs referenced",
+    "all 12 test groups referenced",
+    "unchanged STEP02 manifest byte-for-byte"
+  ],
+  "files": {
+    "01_MASTER_PLAN_V1.0.md": {
+      "bytes": 9416,
+      "sha256": "42cddc0f3d25ef87d98520502b700c6ffc562a9e89a4cf44b4fa7a57071c8fcb"
+    },
+    "02_ROADMAP_V1.0.md": {
+      "bytes": 15044,
+      "sha256": "08140ef25a00cc30ab3087a0bb7aa330cf9f20791cd28e8f7708ff396f58f0a8"
+    },
+    "03_ARCHITECTURE_V3.0.md": {
+      "bytes": 16450,
+      "sha256": "cba3be199e6fd579e0336eb66fb6d34fb9758c175eb547f0077390d754f67a2f"
+    },
+    "04_INTEGRATION_MANIFEST_R1.md": {
+      "bytes": 11689,
+      "sha256": "8435dd44a18082637cf18c256c1123f2fb23b63a1042a094f90cb89cecd29351"
+    }
+  }
+}
