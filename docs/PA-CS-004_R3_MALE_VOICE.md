@@ -1,0 +1,3 @@
+# Owner-selected male narration
+
+Owner selects am_michael (American English), speed 1.0, replacing af_heart in the qualification runtime. Model revision unchanged. Voice independently pinned to cddbcb284a842f5679b33f174250190463775a22, published SHA256 9a443b79a4b22489a5b0ab7c651a0bcd1a30bef675c28333f06971abbd47bd37 (https://huggingface.co/hexgrad/Kokoro-82M/blob/cddbcb284a842f5679b33f174250190463775a22/voices/am_michael.pt). No fallback. Historical R2 evidence unchanged and not transferable to the new voice. Native AMD64/ARM64 and independent ASR remain required. Architecture V3.0 unchanged; production NO-GO.

@@ -29,17 +29,20 @@ def srt_stamp(ms):
     h,ms=divmod(ms,3600000); m,ms=divmod(ms,60000); s,ms=divmod(ms,1000)
     return f"{h:02}:{m:02}:{s:02},{ms:03}"
 
-def main():
+def main(synthesizer=None,tts_info=None):
     start=time.monotonic()
     OUT.mkdir()
     truth=OfflineFixtureRenderer().render(SCENE).record.payload["truth_samples"]
     assert [s["values"][0]["value"] for s in truth]==[20,15,0]
     assert [s["values"][1]["value"] for s in truth]==[0,-10,-20]
     assert math.sqrt(2*20/10)==2 and 10*2==20
-    clips=[]; subtitles=[]; elapsed_ms=0; lengths=[]; speech=[]
+    clips=[]; subtitles=[]; elapsed_ms=0; lengths=[]; speech=[]; audio_reports=[]
     for i,text in enumerate(SEGMENTS):
         wav=W/f"speech{i}.wav"
-        run("espeak-ng","-v","en-us","-s","145","-w",str(wav),text)
+        if synthesizer is None:
+            run("espeak-ng","-v","en-us","-s","145","-w",str(wav),text)
+        else:
+            audio_reports.append(synthesizer(text,wav))
         with wave.open(str(wav),"rb") as f:
             seconds=f.getnframes()/f.getframerate()
             assert f.getsampwidth()==2
@@ -91,6 +94,10 @@ def main():
         "duration_s":total,"width":1920,"height":1080,"fps":30,
         "sample_plan":frame_plan(lengths),"wall_seconds":round(time.monotonic()-start,3),
         "files":{f.name:{"sha256":sha256(f.read_bytes()),"bytes":f.stat().st_size} for f in (mp4,srt)}}
+    if synthesizer is not None:
+        assert tts_info is not None and len(audio_reports)==len(SEGMENTS)
+        manifest["tts"]=tts_info
+        manifest["audio_segments"]=audio_reports
     (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
     print("REFERENCE_MEDIA_PASS",json.dumps(manifest),file=sys.stderr)
 

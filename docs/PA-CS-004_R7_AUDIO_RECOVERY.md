@@ -1,0 +1,3 @@
+# R7 local native qualification recovery
+
+R38/R42, T03/T04/T08. Reuse existing R6 native repair and ASR; add atomic local checkpoint with media, manifest and report digests for every attempt. A separate process resumes after seeded defect detection, revalidates exact current evidence, refuses interrupted later attempts and respects the same total two-repair limit. Offline test covers successful recovery, unfinished stage and changed report. This is a trusted CI fixture, not durable production dispatch/fencing or recovery after server loss. R6 offline AMD64/ARM64 passed at inspection, native still building. R7 native results pending. Architecture unchanged, NO-GO.

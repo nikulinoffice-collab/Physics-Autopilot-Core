@@ -1,0 +1,8 @@
+ARG P1_IMAGE
+FROM ${P1_IMAGE}
+USER root
+RUN apt-get update -qq && apt-get install -y --no-install-recommends git cmake build-essential curl ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN git init /tmp/whisper && cd /tmp/whisper && git fetch --depth 1 https://github.com/ggml-org/whisper.cpp.git 51c6961c7b64b406833f4b6a4a20e67142f69225 && git checkout --detach FETCH_HEAD && test "$(git rev-parse HEAD)" = 51c6961c7b64b406833f4b6a4a20e67142f69225 && cmake -S . -B build -DBUILD_SHARED_LIBS=OFF -DGGML_NATIVE=OFF -DWHISPER_BUILD_TESTS=OFF && cmake --build build --target whisper-cli -j2 && mkdir -p /opt/whisper/bin && cp build/bin/whisper-cli /opt/whisper/bin/ && cp LICENSE /opt/whisper/ && rm -rf /tmp/whisper
+RUN curl --fail --location --retry 2 --max-time 300 --max-filesize 90000000 https://huggingface.co/ggerganov/whisper.cpp/resolve/fb5ed9369c26eaf08392504d8446da431e0fffb9/ggml-tiny.en.bin -o /opt/whisper/ggml-tiny.en.bin && echo '921e4cf8686fdd993dcd081a5da5b6c365bfde1162e72b08d75ac75289920b1f  /opt/whisper/ggml-tiny.en.bin' | sha256sum -c - && chmod 444 /opt/whisper/ggml-tiny.en.bin
+COPY qualification/p3/asr_reference.py /app/qualification/p3/asr_reference.py
+USER 10001:10001
